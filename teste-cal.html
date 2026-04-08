@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projetor de Metas - Squad BR</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            background: var(--card);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e2e8f0;
+        }
+
+        /* CONTENT */
+        .tab-content {
+            display: none;
+            padding: 24px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h2 { font-size: 1.25rem; margin-bottom: 20px; color: var(--text-main); border-bottom: 1px solid var(--border); padding-bottom: 10px;}
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+
+        .input-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+        .input-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input, .input-group select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100%;
+        }
+        
+        .input-group input[readonly] {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            border-color: #cbd5e1;
+        }
+
+        .card {
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .card .title { font-size: 0.875rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px;}
+        .card .value { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+        .card.highlight { background: #eff6ff; border-color: #bfdbfe; }
+        .card.highlight .value { color: var(--primary); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; background: #f8fafc; }
+        td { font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-historico')">Histórico</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-projecao')">Projeção</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-mensais')">Metas Mensais</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-diarias')">Metas Diárias</button>
+    </div>
+
+    <div id="tab-historico" class="tab-content active">
+        <h2>Dados Base (Período Anterior)</h2>
+        <div class="grid-2">
+            <div>
+                <div class="input-group"><label>Investimento Realizado</label><input type="text" id="h-custo-real" value="19.272,17" onblur="formatField(this)" oninput="calculate()"></div>
+                <div class="input-group"><label>Receita Realizada</label><input type="text" id="h-rec-real" value="28.531,00" onblur="formatField(this)" oninput="calculate()"></div>
+            </div>
+            <div>
+                <div class="input-group"><label>Meta de Investimento</label><input type="text" id="h-custo-meta" value="24.267,00" onblur="formatField(this)" oninput="calculate()"></div>
+                <div class="input-group"><label>Meta de Receita</label><input type="text" id="h-rec-meta" value="36.400,00" onblur="formatField(this)" oninput="calculate()"></div>
+            </div>
+        </div>
+        <div class="grid-4">
+            <div class="card"><div class="title">ROAS % (Realizado)</div><div class="value" id="h-roas-pct-real">--</div></div>
+            <div class="card"><div class="title">ROAS % (Meta)</div><div class="value" id="h-roas-pct-meta">--</div></div>
+            <div class="card"><div class="title">ROAS Lucro (Realizado)</div><div class="value" id="h-roas-dol-real">--</div></div>
+            <div class="card"><div class="title">ROAS Lucro (Meta)</div><div class="value" id="h-roas-dol-meta">--</div></div>
+        </div>
+    </div>
+
+    <div id="tab-projecao" class="tab-content">
+        <h2>Configurar Nova Projeção</h2>
+        <div class="grid-2">
+            <div>
+                <div class="input-group">
+                    <label>Base de Cálculo para Projeção</label>
+                    <select id="p-base" onchange="calculate()">
+                        <option value="meta">Manter Base da Meta Anterior</option>
+                        <option value="realizado">Usar Base do Realizado</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>Variação Desejada no ROAS ($)</label><input type="text" id="p-var" value="0,00" onblur="formatField(this)" oninput="calculate()"></div>
+            </div>
+            <div>
+                <div class="input-group"><label>Meta de ROAS %</label><input type="text" id="p-roas-alvo" value="150,00" onblur="formatField(this)" oninput="calculate()"></div>
+            </div>
+        </div>
+        <div class="grid-4">
+            <div class="card highlight"><div class="title">Investimento Projetado</div><div class="value" id="p-out-custo">--</div></div>
+            <div class="card highlight"><div class="title">Receita Projetada</div><div class="value" id="p-out-rec">--</div></div>
+            <div class="card"><div class="title">ROAS $  Projetado</div><div class="value" id="p-out-roas-dol">--</div></div>
+            <div class="card"><div class="title">ROAS % Alvo</div><div class="value" id="p-out-roas-pct">--</div></div>
+        </div>
+    </div>
+
+    <div id="tab-mensais" class="tab-content">
+        <h2>Metas Por Setor</h2>
+        <div class="grid-3">
+            <div class="input-group">
+                <label>Investimento Global Projetado</label>
+                <input type="text" id="m-custo" value="0,00" readonly>
+            </div>
+            <div class="input-group">
+                <label>Receita Global Projetada</label>
+                <input type="text" id="m-rec-proj" value="0,00" readonly>
+            </div>
+            <div class="input-group">
+                <label>Dias no Período (Para Pacing Diário)</label>
+                <input type="text" id="m-dias" value="7" oninput="calculate()">
+            </div>
+        </div>
+        
+        <div class="grid-4" style="grid-template-columns: repeat(5, 1fr); gap: 10px;">
+            <div class="input-group"><label>ROAS Aquisição (%)</label><input type="text" id="m-roas-aq" value="70,00" onblur="formatField(this)" oninput="calculate()"></div>
+            <div class="input-group"><label>ROAS E-mail (%)</label><input type="text" id="m-roas-em" value="40,00" onblur="formatField(this)" oninput="calculate()"></div>
+            <div class="input-group"><label>ROAS Push (%)</label><input type="text" id="m-roas-pu" value="26,00" onblur="formatField(this)" oninput="calculate()"></div>
+            <div class="input-group"><label>ROAS WhatsApp (%)</label><input type="text" id="m-roas-wa" value="9,00" onblur="formatField(this)" oninput="calculate()"></div>
+            <div class="input-group"><label>ROAS SMS (%)</label><input type="text" id="m-roas-sm" value="5,00" onblur="formatField(this)" oninput="calculate()"></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Setor</th>
+                    <th>Meta de Receita</th>
+                    <th>ROAS % Alvo</th>
+                </tr>
+            </thead>
+            <tbody id="m-tabela">
+                </tbody>
+        </table>
+    </div>
+
+    <div id="tab-diarias" class="tab-content">
+        <h2>Pacing Diário Necessário</h2>
+        <div class="grid-4">
+            <div class="card"><div class="title">Custo Diário Total</div><div class="value" id="d-custo">--</div></div>
+            <div class="card highlight"><div class="title">Receita Diária Total</div><div class="value" id="d-rec">--</div></div>
+            <div class="card"><div class="title">ROAS $ Diário</div><div class="value" id="d-roas-dol">--</div></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Setor</th>
+                    <th>Meta Diária de Receita</th>
+                </tr>
+            </thead>
+            <tbody id="d-tabela">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // --- FUNÇÕES DE FORMATAÇÃO E PARSE ---
+    const fmtC = (val) => "$ " + new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+    const fmtP = (val) => new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+    
+    function parseBR(str) {
+        if (!str && str !== 0) return 0;
+        let clean = String(str).replace(/[^0-9,-]/g, '');
+        clean = clean.replace(',', '.'); 
+        return parseFloat(clean) || 0;
+    }
+
+    function formatInputBR(num) {
+        if (isNaN(num)) return "0,00";
+        return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+    }
+
+    function formatField(input) {
+        let val = parseBR(input.value);
+        input.value = formatInputBR(val);
+    }
+
+    function openTab(evt, tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    function calculate() {
+        // HISTÓRICO
+        const hCustoReal = parseBR(document.getElementById('h-custo-real').value);
+        const hRecReal = parseBR(document.getElementById('h-rec-real').value);
+        const hCustoMeta = parseBR(document.getElementById('h-custo-meta').value);
+        const hRecMeta = parseBR(document.getElementById('h-rec-meta').value);
+
+        const hRoasDolReal = hRecReal - hCustoReal;
+        const hRoasDolMeta = hRecMeta - hCustoMeta;
+        const hRoasPctReal = hCustoReal > 0 ? hRecReal / hCustoReal : 0;
+        const hRoasPctMeta = hCustoMeta > 0 ? hRecMeta / hCustoMeta : 1.5;
+
+        document.getElementById('h-roas-pct-real').innerText = fmtP(hRoasPctReal);
+        document.getElementById('h-roas-pct-meta').innerText = fmtP(hRoasPctMeta);
+        document.getElementById('h-roas-dol-real').innerText = fmtC(hRoasDolReal);
+        document.getElementById('h-roas-dol-meta').innerText = fmtC(hRoasDolMeta);
+
+        // PROJEÇÃO
+        const pBase = document.getElementById('p-base').value;
+        const pVar = parseBR(document.getElementById('p-var').value);
+        const pRoasAlvo = parseBR(document.getElementById('p-roas-alvo').value) / 100;
+
+        let baseRoasDol = pBase === 'meta' ? hRoasDolMeta : hRoasDolReal;
+        let pRoasDol = baseRoasDol * (1 + (pVar / 100));
+        
+        let pCusto = 0;
+        if (pRoasAlvo > 1) {
+            pCusto = pRoasDol / (pRoasAlvo - 1);
+        }
+        let pRec = pCusto + pRoasDol;
+
+        document.getElementById('p-out-custo').innerText = fmtC(pCusto);
+        document.getElementById('p-out-rec').innerText = fmtC(pRec);
+        document.getElementById('p-out-roas-dol').innerText = fmtC(pRoasDol);
+        document.getElementById('p-out-roas-pct').innerText = fmtP(pRoasAlvo);
+
+        // METAS MENSAIS E DIÁRIAS (SETOR)
+        document.getElementById('m-custo').value = formatInputBR(pCusto);
+        document.getElementById('m-rec-proj').value = formatInputBR(pRec); 
+        const mCusto = pCusto;
+        
+        const dias = parseInt(document.getElementById('m-dias').value) || 7;
+
+        const roasAq = parseBR(document.getElementById('m-roas-aq').value) / 100;
+        const roasEm = parseBR(document.getElementById('m-roas-em').value) / 100;
+        const roasPu = parseBR(document.getElementById('m-roas-pu').value) / 100;
+        const roasWa = parseBR(document.getElementById('m-roas-wa').value) / 100;
+        const roasSm = parseBR(document.getElementById('m-roas-sm').value) / 100;
+
+        const recAq = mCusto * roasAq;
+        const recEm = mCusto * roasEm;
+        const recPu = mCusto * roasPu;
+        const recWa = mCusto * roasWa;
+        const recSm = mCusto * roasSm;
+        const totalRec = recAq + recEm + recPu + recWa + recSm;
+
+        // Atualiza Tabela Mensal
+        const mTbody = document.getElementById('m-tabela');
+        mTbody.innerHTML = `
+            <tr><td>Aquisição</td><td>${fmtC(recAq)}</td><td>${fmtP(roasAq)}</td></tr>
+            <tr><td>E-mail</td><td>${fmtC(recEm)}</td><td>${fmtP(roasEm)}</td></tr>
+            <tr><td>Push</td><td>${fmtC(recPu)}</td><td>${fmtP(roasPu)}</td></tr>
+            <tr><td>WhatsApp</td><td>${fmtC(recWa)}</td><td>${fmtP(roasWa)}</td></tr>
+            <tr><td>SMS</td><td>${fmtC(recSm)}</td><td>${fmtP(roasSm)}</td></tr>
+            <tr style="background: #f1f5f9; font-weight: bold;"><td>TOTAL SQUAD</td><td>${fmtC(totalRec)}</td><td>${fmtP(mCusto>0 ? totalRec/mCusto : 0)}</td></tr>
+        `;
+
+        // Atualiza Tabela Diária
+        document.getElementById('d-custo').innerText = fmtC(mCusto / dias);
+        document.getElementById('d-rec').innerText = fmtC(totalRec / dias);
+        document.getElementById('d-roas-dol').innerText = fmtC((totalRec - mCusto) / dias);
+
+        const dTbody = document.getElementById('d-tabela');
+        dTbody.innerHTML = `
+            <tr><td>Aquisição</td><td>${fmtC(recAq / dias)}</td></tr>
+            <tr><td>E-mail</td><td>${fmtC(recEm / dias)}</td></tr>
+            <tr><td>Push</td><td>${fmtC(recPu / dias)}</td></tr>
+            <tr><td>WhatsApp</td><td>${fmtC(recWa / dias)}</td></tr>
+            <tr><td>SMS</td><td>${fmtC(recSm / dias)}</td></tr>
+        `;
+    }
+
+    // Inicializa calculando
+    window.onload = () => {
+        calculate();
+    };
+</script>
+
+</body>
+</html>
